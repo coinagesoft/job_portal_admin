@@ -469,17 +469,31 @@ export default function CouponsPage() {
 
 
 
-            const response = await planService.getActiveMembershipPlans(
-
-                form.planType,
-
-                selectedRegion.name.toLowerCase()
-
+            // Plans are stored with the region CODE (e.g. "in"); older rows may
+            // hold the region NAME (e.g. "india"). Try the code first, then the name.
+            let data = getApiData(
+                await planService.getActiveMembershipPlans(
+                    form.planType,
+                    String(form.region).toLowerCase()
+                ),
+                []
             );
 
+            const regionName = String(selectedRegion.name || '').toLowerCase();
 
-
-            const data = getApiData(response, []);
+            if (
+                data.length === 0 &&
+                regionName &&
+                regionName !== String(form.region).toLowerCase()
+            ) {
+                data = getApiData(
+                    await planService.getActiveMembershipPlans(
+                        form.planType,
+                        regionName
+                    ),
+                    []
+                );
+            }
 
 
 
