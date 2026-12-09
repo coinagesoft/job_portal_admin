@@ -10,16 +10,42 @@ import {
 } from "lucide-react"
 import { candidateService } from "../../../../services/candidateService"
 import { createPortal } from "react-dom"
-import { resolveFileUrl } from "../../../../services/api"
+import { apiRequest } from "../../../../services/api"
 
 /* ─── Document Preview Modal (theme-matched) ─── */
 function DocumentPreviewModal({ doc, onClose }) {
+  // The file is fetched through the admin-protected API (Bearer token) and shown
+  // from an in-memory blob. No storage URL is ever put in the page or a new tab.
+  const [blobUrl, setBlobUrl] = useState(null)
+  const [isPdf, setIsPdf] = useState(false)
+  const [state, setState] = useState('loading') // loading | ready | error
+
+  useEffect(() => {
+    if (!doc) return
+    if (!doc.viewPath) { setState('error'); return }
+
+    let cancelled = false
+    let objectUrl = null
+    setState('loading')
+    setBlobUrl(null)
+
+    apiRequest(doc.viewPath, { method: 'GET', responseType: 'blob', quietStatuses: [404] })
+      .then((blob) => {
+        if (cancelled) return
+        objectUrl = URL.createObjectURL(blob)
+        setIsPdf(blob.type === 'application/pdf')
+        setBlobUrl(objectUrl)
+        setState('ready')
+      })
+      .catch(() => { if (!cancelled) setState('error') })
+
+    return () => {
+      cancelled = true
+      if (objectUrl) URL.revokeObjectURL(objectUrl) // release from memory on close
+    }
+  }, [doc])
+
   if (!doc) return null
-
-  const getDocUrl = (url) => resolveFileUrl(url);
-
-  const resolvedUrl = getDocUrl(doc.url);
-  const isPdf = doc.url && doc.url.toLowerCase().endsWith('.pdf');
 
   return (
     <div
@@ -59,19 +85,32 @@ function DocumentPreviewModal({ doc, onClose }) {
         </div>
 
         {/* Content Preview */}
-        <div style={{ background: '#f8fafc', padding: '20px', maxHeight: '55vh', overflow: 'auto', display: 'flex', justifyContent: 'center' }}>
-          {isPdf ? (
+        <div
+          onContextMenu={(e) => e.preventDefault()}
+          style={{ background: '#f8fafc', padding: '20px', maxHeight: '55vh', minHeight: '120px', overflow: 'auto', display: 'flex', justifyContent: 'center', alignItems: 'center' }}
+        >
+          {state === 'loading' && (
+            <span style={{ fontSize: '13px', color: '#64748b' }}>Loading document…</span>
+          )}
+          {state === 'error' && (
+            <span style={{ fontSize: '13px', color: '#c62828' }}>
+              Unable to load this document. It may have been removed, or your session may have expired.
+            </span>
+          )}
+          {state === 'ready' && (isPdf ? (
             <iframe
-              src={resolvedUrl}
+              src={`${blobUrl}#toolbar=0&navpanes=0`}
+              title={doc.title}
               style={{ width: '100%', height: '50vh', border: '1px solid #e2e8f0', borderRadius: '10px' }}
             />
           ) : (
             <img
-              src={resolvedUrl}
+              src={blobUrl}
               alt={doc.title}
+              draggable={false}
               style={{ width: '100%', borderRadius: '10px', border: '1px solid #e2e8f0' }}
             />
-          )}
+          ))}
         </div>
 
         {/* Footer meta & Actions */}
@@ -86,28 +125,6 @@ function DocumentPreviewModal({ doc, onClose }) {
             <span style={{ fontSize: '12px', color: '#64748b' }}>
               <strong style={{ color: '#334155' }}>Doc ID:</strong> {doc.docId}
             </span>
-          </div>
-          <div>
-            <a
-              href={resolvedUrl}
-              target="_blank"
-              rel="noopener noreferrer"
-              style={{
-                display: 'inline-flex',
-                alignItems: 'center',
-                gap: '6px',
-                padding: '8px 16px',
-                background: '#ffa300',
-                color: '#fff',
-                borderRadius: '8px',
-                fontSize: '12px',
-                fontWeight: 700,
-                textDecoration: 'none',
-                boxShadow: '0 4px 10px rgba(255,163,0,0.2)'
-              }}
-            >
-              Open / Download
-            </a>
           </div>
         </div>
       </div>
@@ -218,41 +235,6 @@ export default function CandidateDetailsPage({ searchParams }) {
     }
     return "/assets/imgs/page/candidates/candidate-profile.png";
   };
-
-  const defaultDocuments = [
-    {
-      id: 1,
-      title: 'Aadhaar Card',
-      subtitle: 'Identity Document',
-      uploadedOn: 'Oct 12, 2023',
-      docId: 'AADHAAR-XXXX-1120',
-      url: 'https://pvcprint.shop/wp-content/uploads/2025/04/aadhar-card-front.png'
-    },
-    {
-      id: 2,
-      title: 'ITI Certificate',
-      subtitle: 'Education Certificate',
-      uploadedOn: 'Oct 12, 2023',
-      docId: 'ITI-CERT-4471',
-      url: 'https://encrypted-tbn0.gstatic.com/images?q=tbn:ANd9GcTTjV_NKW48YeqkUxUYHNN3mhKX-YybptO9Tg&s'
-    },
-    {
-      id: 3,
-      title: 'Resume',
-      subtitle: 'Candidate Resume PDF',
-      uploadedOn: 'Oct 18, 2023',
-      docId: 'RESUME-AW-0092',
-      url: 'https://via.placeholder.com/900x1200?text=Resume+Preview'
-    },
-    {
-      id: 4,
-      title: 'Police Clearance',
-      subtitle: 'Background Check Document',
-      uploadedOn: 'Oct 20, 2023',
-      docId: 'PCC-2023-8834',
-      url: 'https://via.placeholder.com/900x1200?text=Police+Clearance+Preview'
-    }
-  ]
 
   const documents = (candidateData?.documents && candidateData.documents.length > 0)
     ? candidateData.documents
