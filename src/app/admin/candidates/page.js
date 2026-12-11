@@ -8,6 +8,7 @@ import {
   Ban,
   ShieldCheck,
   Eye,
+  Pencil,
   HardHat,
   CalendarPlus,
 } from "lucide-react";
@@ -498,6 +499,14 @@ export default function CandidatesPage() {
                               <Eye size={18} />
                             </Link>
 
+                            <Link
+                              href={`/admin/candidates/candidateEdit?id=${c.candidateId || c.id}`}
+                              className="action-icon action-edit"
+                              title="Edit Candidate"
+                            >
+                              <Pencil size={18} />
+                            </Link>
+
                             {c.status === "Suspended" ? (
                               <button
                                 className="action-icon action-active"
@@ -608,6 +617,14 @@ export default function CandidatesPage() {
                           >
                             <Eye size={13} />
                             View Profile
+                          </Link>
+
+                          <Link
+                            href={`/admin/candidates/candidateEdit?id=${c.candidateId || c.id}`}
+                            className="btn hover-up w-100 action-btn action-btn-edit justify-content-center"
+                          >
+                            <Pencil size={13} />
+                            Edit
                           </Link>
 
                           {c.status === "Suspended" ? (
@@ -733,6 +750,15 @@ export default function CandidatesPage() {
         }
         .action-btn-view:hover {
           background: #1a2f6e;
+          color: #fff;
+        }
+        .action-btn-edit {
+          background: #ffa300;
+          color: #fff;
+          border-color: #ffa300;
+        }
+        .action-btn-edit:hover {
+          background: #e69200;
           color: #fff;
         }
         .action-btn-activate {

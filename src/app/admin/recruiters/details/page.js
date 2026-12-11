@@ -717,6 +717,11 @@ Thank you for your business.
                             ? "No"
                             : "N/A",
                     },
+                    {
+                      label: "COMPANY LOCATION TYPE",
+                      value:
+                        recruiterData.companyInformation?.companyLocationType || "N/A",
+                    },
                   ].map((item) => (
                     <div key={item.label} className="col-xl-6 col-lg-6 col-md-6 col-sm-6 mb-20">
                       <p

@@ -268,12 +268,16 @@ export default function CandidateDetailsPage({ searchParams }) {
         <div className="box-title">
           <div className="d-flex align-items-center gap-2 mb-5">
             <h3 className="mb-0">Candidate Profile</h3>
-            <span className="badge" style={{ backgroundColor: '#e2e8f0', color: '#475569', fontSize: '11px', padding: '5px 10px', borderRadius: '12px' }}>
-              View Only
-            </span>
+            <Link
+              href={`/admin/candidates/candidateEdit?id=${candidateData.id || id}`}
+              className="btn hover-up"
+              style={{ background: '#ffa300', color: '#fff', padding: '6px 16px', borderRadius: '8px', border: '1px solid #ffa300', fontWeight: 700, fontSize: '13px' }}
+            >
+              Edit Profile
+            </Link>
           </div>
           <p className="font-sm color-text-paragraph-2">
-            Review candidate details, documents, billing records and verification status.
+            Review and edit candidate details, documents, billing records and verification status.
           </p>
         </div>
 

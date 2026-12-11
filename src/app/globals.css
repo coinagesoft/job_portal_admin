@@ -499,6 +499,11 @@ margin-top: 0px !important;
     color:#1D4ED8;
 }
 
+.action-edit{
+    background:#FFF4DB;
+    color:#B45309;
+}
+
 .action-active{
     background:#ECFDF3;
     color:#16A34A;
