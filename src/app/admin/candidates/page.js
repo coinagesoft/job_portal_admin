@@ -15,17 +15,29 @@ import {
 import { candidateService } from "../../../services/candidateService";
 import { createPortal } from "react-dom";
 
+const CANDIDATES_PAGE_SIZE_KEY = "jobbox_candidates_page_size";
+const ALLOWED_PAGE_SIZES = [5, 10, 25, 50];
+
 export default function CandidatesPage() {
   const [candidatesList, setCandidatesList] = useState([]);
   const [loadingList, setLoadingList] = useState(true);
   const [search, setSearch] = useState("");
   const [status, setStatus] = useState("");
   const [page, setPage] = useState(1);
+  const [pageSize, setPageSize] = useState(10);
   const [toast, setToast] = useState({ show: false, message: "", type: "success" });
   const [mounted, setMounted] = useState(false);
 
   useEffect(() => {
     setMounted(true);
+    try {
+      const saved = Number(window.localStorage.getItem(CANDIDATES_PAGE_SIZE_KEY));
+      if (ALLOWED_PAGE_SIZES.includes(saved)) {
+        setPageSize(saved);
+      }
+    } catch {
+      // Ignore storage access errors and keep default page size.
+    }
   }, []);
 
   const showToast = (message, type = "success") => {
@@ -41,7 +53,17 @@ export default function CandidatesPage() {
     }
   }, [toast.show]);
 
-  const ITEMS_PER_PAGE = 5;
+  const handlePageSizeChange = (value) => {
+    const nextSize = Number(value);
+    if (!ALLOWED_PAGE_SIZES.includes(nextSize)) return;
+    setPageSize(nextSize);
+    setPage(1);
+    try {
+      window.localStorage.setItem(CANDIDATES_PAGE_SIZE_KEY, String(nextSize));
+    } catch {
+      // Ignore storage access errors.
+    }
+  };
 
   const fetchCandidates = () => {
     setLoadingList(true);
@@ -110,12 +132,12 @@ export default function CandidatesPage() {
 
   const pageCount = Math.max(
     1,
-    Math.ceil(filteredCandidates.length / ITEMS_PER_PAGE),
+    Math.ceil(filteredCandidates.length / pageSize),
   );
   const currentPage = Math.min(page, pageCount);
   const visibleCandidates = filteredCandidates.slice(
-    (currentPage - 1) * ITEMS_PER_PAGE,
-    currentPage * ITEMS_PER_PAGE,
+    (currentPage - 1) * pageSize,
+    currentPage * pageSize,
   );
 
   const getVisiblePageNumbers = () => {
@@ -126,8 +148,8 @@ export default function CandidatesPage() {
       }
     } else {
       pages.push(1);
-      const start = Math.max(2, page - 1);
-      const end = Math.min(pageCount - 1, page + 1);
+      const start = Math.max(2, currentPage - 1);
+      const end = Math.min(pageCount - 1, currentPage + 1);
       if (start > 2) {
         pages.push('ellipsis-start');
       }
@@ -379,23 +401,23 @@ export default function CandidatesPage() {
             </div>
 
             {/* Desktop Table */}
-            <div className="table-responsive d-none d-lg-block">
+            <div className="d-none d-lg-block cand-table-wrap">
               <table className="table table-hover align-middle cand-table">
                 <thead>
                   <tr>
-                    <th style={{ minWidth: "240px" ,fontSize: "14px"}}>
+                    <th style={{ width: "32%", fontSize: "14px" }}>
                       Candidate
                     </th>
-                    <th style={{ minWidth: "150px" ,fontSize: "14px"}}>
+                    <th style={{ width: "24%", fontSize: "14px" }}>
                       Trade Category
                     </th>
-                    <th style={{ minWidth: "120px" ,fontSize: "14px"}}>
+                    <th style={{ width: "13%", fontSize: "14px" }}>
                       Status
                     </th>
-                    <th style={{ minWidth: "130px" ,fontSize: "14px"}}>
+                    <th style={{ width: "15%", fontSize: "14px" }}>
                       Joined Date
                     </th>
-                    <th style={{ minWidth: "230px" ,fontSize: "14px"}}>
+                    <th style={{ width: "16%", fontSize: "14px" }}>
                       Actions
                     </th>
                   </tr>
@@ -432,18 +454,19 @@ export default function CandidatesPage() {
                               src={getCandidateAvatar(c)}
                               alt={c.name}
                               style={{
-                                width: "48px",
-                                height: "48px",
+                                width: "44px",
+                                height: "44px",
                                 borderRadius: "50%",
                                 objectFit: "cover",
+                                flexShrink: 0,
                               }}
                             />
 
-                            <div className="ms-3">
-                              <h6 className="mb-0 text-dark hover-primary">
+                            <div className="ms-3 cand-user-meta">
+                              <h6 className="mb-0 text-dark hover-primary cand-ellipsis">
                                 {c.name || "N/A"}
                               </h6>
-                              <span className="font-sm color-text-paragraph-2">
+                              <span className="font-sm color-text-paragraph-2 cand-ellipsis d-block">
                                 {c.email || "No Email"}
                               </span>
                             </div>
@@ -451,12 +474,14 @@ export default function CandidatesPage() {
                         </td>
 
                         <td className="align-middle">
-                          <div className="d-flex align-items-center">
+                          <div className="d-flex align-items-center" style={{ minWidth: 0 }}>
                             <span
+                              className="cand-trade-text"
                               style={{
                                 color: "#122359",
                                 fontWeight: 600,
-                                fontSize: "14px",
+                                fontSize: "13px",
+                                lineHeight: 1.4,
                               }}
                             >
                               {c.trade || c.tradeCategory || c.primaryTrade || "N/A"}
@@ -487,7 +512,9 @@ export default function CandidatesPage() {
                           </span>
                         </td>
 
-                        <td className="align-middle">{c.joined || "N/A"}</td>
+                        <td className="align-middle" style={{ whiteSpace: "nowrap" }}>
+                          {c.joined || "N/A"}
+                        </td>
 
                         <td className="align-middle">
                           <div className="d-flex align-items-center gap-2">
@@ -654,60 +681,75 @@ export default function CandidatesPage() {
           </div>
 
             {/* Pagination */}
-            {/* Pagination */}
             {filteredCandidates.length > 0 && (
               <div className="table-pagination">
                 <span>
-                  Showing {(currentPage - 1) * ITEMS_PER_PAGE + 1}–
+                  Showing {(currentPage - 1) * pageSize + 1}–
                   {Math.min(
-                    currentPage * ITEMS_PER_PAGE,
+                    currentPage * pageSize,
                     filteredCandidates.length,
                   )}{" "}
                   of {filteredCandidates.length} candidates
                 </span>
 
-                <div>
-                  <button
-                    disabled={currentPage === 1}
-                    onClick={() => setPage((prev) => prev - 1)}
-                  >
-                    Previous
-                  </button>
+                <div className="pagination-controls">
+                  <label className="pagination-size">
+                    <span>Show</span>
+                    <select
+                      value={pageSize}
+                      onChange={(e) => handlePageSizeChange(e.target.value)}
+                      aria-label="Candidates per page"
+                    >
+                      <option value={5}>5</option>
+                      <option value={10}>10</option>
+                      <option value={25}>25</option>
+                      <option value={50}>50</option>
+                    </select>
+                  </label>
 
-                  {getVisiblePageNumbers().map((item, index) => {
-                    if (item === 'ellipsis-start' || item === 'ellipsis-end') {
+                  <div className="pagination-buttons">
+                    <button
+                      disabled={currentPage === 1}
+                      onClick={() => setPage((prev) => prev - 1)}
+                    >
+                      Previous
+                    </button>
+
+                    {getVisiblePageNumbers().map((item, index) => {
+                      if (item === 'ellipsis-start' || item === 'ellipsis-end') {
+                        return (
+                          <span
+                            key={`ellipsis-${index}`}
+                            style={{
+                              padding: '0 8px',
+                              alignSelf: 'center',
+                              color: '#7b8aa5',
+                              fontWeight: 'bold',
+                              userSelect: 'none'
+                            }}
+                          >
+                            ...
+                          </span>
+                        );
+                      }
                       return (
-                        <span
-                          key={`ellipsis-${index}`}
-                          style={{
-                            padding: '0 8px',
-                            alignSelf: 'center',
-                            color: '#7b8aa5',
-                            fontWeight: 'bold',
-                            userSelect: 'none'
-                          }}
+                        <button
+                          key={item}
+                          className={currentPage === item ? "active" : ""}
+                          onClick={() => setPage(item)}
                         >
-                          ...
-                        </span>
+                          {item}
+                        </button>
                       );
-                    }
-                    return (
-                      <button
-                        key={item}
-                        className={currentPage === item ? "active" : ""}
-                        onClick={() => setPage(item)}
-                      >
-                        {item}
-                      </button>
-                    );
-                  })}
+                    })}
 
-                  <button
-                    disabled={currentPage === pageCount}
-                    onClick={() => setPage((prev) => prev + 1)}
-                  >
-                    Next
-                  </button>
+                    <button
+                      disabled={currentPage === pageCount}
+                      onClick={() => setPage((prev) => prev + 1)}
+                    >
+                      Next
+                    </button>
+                  </div>
                 </div>
               </div>
             )}
@@ -716,6 +758,34 @@ export default function CandidatesPage() {
       </div>
 
       <style jsx>{`
+        .cand-table-wrap {
+          width: 100%;
+          overflow: visible;
+        }
+        .cand-table {
+          width: 100%;
+          table-layout: fixed;
+          margin-bottom: 0;
+        }
+        .cand-user-meta {
+          min-width: 0;
+          flex: 1;
+        }
+        .cand-ellipsis {
+          overflow: hidden;
+          text-overflow: ellipsis;
+          white-space: nowrap;
+        }
+        .cand-trade-text {
+          overflow-wrap: anywhere;
+          word-break: break-word;
+          white-space: normal;
+        }
+        .cand-table th,
+        .cand-table td {
+          padding-left: 10px;
+          padding-right: 10px;
+        }
         .cand-table thead tr {
           border-bottom: 1px solid #edf1f6;
         }
@@ -799,12 +869,39 @@ export default function CandidatesPage() {
           display: flex;
           align-items: center;
           justify-content: space-between;
+          flex-wrap: wrap;
           gap: 12px;
           color: #7b8aa5;
           font-size: 12px;
         }
-        .table-pagination div {
+        .pagination-controls {
           display: flex;
+          align-items: center;
+          flex-wrap: wrap;
+          gap: 12px;
+        }
+        .pagination-size {
+          display: inline-flex;
+          align-items: center;
+          gap: 8px;
+          margin: 0;
+          font-weight: 600;
+          color: #5f7194;
+        }
+        .pagination-size select {
+          height: 30px;
+          padding: 0 8px;
+          border: 1px solid #dce4ef;
+          border-radius: 5px;
+          background: #fff;
+          color: #172b60;
+          font-size: 12px;
+          font-weight: 700;
+          cursor: pointer;
+        }
+        .pagination-buttons {
+          display: flex;
+          flex-wrap: wrap;
           gap: 5px;
         }
         .table-pagination button {

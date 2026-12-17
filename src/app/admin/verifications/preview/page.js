@@ -12,7 +12,8 @@ import {
   ShieldCheck,
   ShieldX,
   RefreshCw,
-  AlertCircle
+  AlertCircle,
+  Undo2
 } from 'lucide-react';
 import { resolveFileUrl } from '../../../../services/api';
 
@@ -29,6 +30,8 @@ const STATUS_STYLE = {
 
 /* ─── Verify Confirm Modal ─── */
 function VerifyModal({ doc, onClose, onConfirm }) {
+  const [note, setNote] = useState('');
+  useEffect(() => { setNote(''); }, [doc]);
   if (!doc) return null;
   return (
     <div onClick={onClose} style={{
@@ -73,10 +76,23 @@ function VerifyModal({ doc, onClose, onConfirm }) {
                 Confirm Verification
               </p>
               <p style={{ fontSize: '11px', color: '#166534', margin: 0, lineHeight: 1.4 }}>
-                This marks the document as verified. The recruiter will see this status in their dashboard.
+                This marks the document as verified. The recruiter will see this status in their dashboard and receive an email.
               </p>
             </div>
           </div>
+          <label style={{ fontSize: '11px', fontWeight: 600, color: '#475569', display: 'block', margin: '14px 0 6px' }}>
+            Note to recruiter (optional)
+          </label>
+          <textarea
+            value={note}
+            onChange={(e) => setNote(e.target.value)}
+            rows={3}
+            placeholder="Included in the email if you add one"
+            style={{
+              width: '100%', border: '1px solid #e2e8f0', borderRadius: '8px',
+              padding: '8px 10px', fontSize: '12px', resize: 'none', outline: 'none',
+            }}
+          />
         </div>
         {/* Footer */}
         <div style={{
@@ -87,7 +103,7 @@ function VerifyModal({ doc, onClose, onConfirm }) {
             padding: '8px 16px', background: '#f1f5f9', border: 'none',
             borderRadius: '8px', fontSize: '12px', fontWeight: 600, color: '#475569', cursor: 'pointer',
           }}>Cancel</button>
-          <button onClick={() => { onConfirm(doc.documentId); onClose(); }} style={{
+          <button onClick={() => { onConfirm(doc.documentId, note.trim()); onClose(); }} style={{
             padding: '8px 18px', background: '#16a34a', border: 'none',
             borderRadius: '8px', fontSize: '12px', fontWeight: 700, color: '#fff', cursor: 'pointer',
           }}>Verify Document</button>
@@ -233,8 +249,90 @@ function ResubmitModal({ doc, onClose, onConfirm }) {
   );
 }
 
+/* ─── Undo Verification Modal ─── */
+function UndoVerifyModal({ doc, onClose, onConfirm }) {
+  const [reason, setReason] = useState('');
+  useEffect(() => { setReason(''); }, [doc]);
+  if (!doc) return null;
+  return (
+    <div onClick={onClose} style={{
+      position: 'fixed', inset: 0, zIndex: 10000,
+      background: 'rgba(10,20,50,0.6)', backdropFilter: 'blur(4px)',
+      display: 'flex', alignItems: 'center', justifyContent: 'center', padding: '20px',
+    }}>
+      <div onClick={(e) => e.stopPropagation()} style={{
+        background: '#fff', borderRadius: '16px', maxWidth: '440px', width: '100%',
+        boxShadow: '0 20px 60px rgba(0,0,0,0.25)',
+      }}>
+        <div style={{
+          padding: '18px 22px', borderBottom: '1px solid #f1f5f9',
+          display: 'flex', alignItems: 'center', justifyContent: 'space-between',
+        }}>
+          <div>
+            <p style={{
+              fontSize: '10px', color: '#94a3b8', textTransform: 'uppercase',
+              letterSpacing: '0.5px', fontWeight: 600, margin: 0
+            }}>Undo Verification</p>
+            <h6 style={{ margin: 0, color: '#122359', fontWeight: 700 }}>{doc.title}</h6>
+          </div>
+          <button onClick={onClose} style={{
+            width: '32px', height: '32px', borderRadius: '8px',
+            background: '#f1f5f9', border: 'none', cursor: 'pointer',
+            display: 'flex', alignItems: 'center', justifyContent: 'center',
+          }}>
+            <X size={16} color="#475569" />
+          </button>
+        </div>
+        <div style={{ padding: '18px 22px' }}>
+          <div style={{
+            padding: '12px 14px', borderRadius: '10px',
+            background: '#fffbeb', border: '1px solid #fde68a',
+            display: 'flex', alignItems: 'flex-start', gap: '10px', marginBottom: '14px',
+          }}>
+            <Undo2 size={18} color="#b45309" style={{ marginTop: '2px', flexShrink: 0 }} />
+            <div>
+              <p style={{ fontSize: '12px', color: '#78350f', fontWeight: 600, margin: '0 0 4px' }}>
+                Confirm Undo
+              </p>
+              <p style={{ fontSize: '11px', color: '#92400e', margin: 0, lineHeight: 1.4 }}>
+                The document will go back to Pending Review and the recruiter&apos;s verified badge for it will be removed until it is verified again.
+              </p>
+            </div>
+          </div>
+          <label style={{ fontSize: '11px', fontWeight: 600, color: '#475569', display: 'block', marginBottom: '6px' }}>
+            Reason (optional)
+          </label>
+          <textarea
+            value={reason}
+            onChange={(e) => setReason(e.target.value)}
+            rows={3}
+            placeholder="e.g. Verified by mistake"
+            style={{
+              width: '100%', border: '1px solid #e2e8f0', borderRadius: '8px',
+              padding: '8px 10px', fontSize: '12px', resize: 'none', outline: 'none',
+            }}
+          />
+        </div>
+        <div style={{
+          padding: '14px 22px', borderTop: '1px solid #f1f5f9',
+          display: 'flex', justifyContent: 'end', gap: '10px',
+        }}>
+          <button onClick={onClose} style={{
+            padding: '8px 16px', background: '#f1f5f9', border: 'none',
+            borderRadius: '8px', fontSize: '12px', fontWeight: 600, color: '#475569', cursor: 'pointer',
+          }}>Cancel</button>
+          <button onClick={() => { onConfirm(doc.documentId, reason.trim()); onClose(); }} style={{
+            padding: '8px 18px', background: '#d97706', border: 'none',
+            borderRadius: '8px', fontSize: '12px', fontWeight: 700, color: '#fff', cursor: 'pointer',
+          }}>Undo Verification</button>
+        </div>
+      </div>
+    </div>
+  );
+}
+
 /* ─── Preview Modal with PDF and Image support ─── */
-function PreviewModal({ doc, onClose, onVerifyOpen, onRejectOpen, onResubmitOpen }) {
+function PreviewModal({ doc, onClose, onVerifyOpen, onRejectOpen, onResubmitOpen, onUndoOpen }) {
   if (!doc) return null;
   const s = STATUS_STYLE[doc.status] || STATUS_STYLE['Pending Review'];
   const isVerified = doc.status === 'Verified';
@@ -337,12 +435,21 @@ function PreviewModal({ doc, onClose, onVerifyOpen, onRejectOpen, onResubmitOpen
               </button>
             </div>
           ) : (
-            <span style={{
-              fontSize: '12px', fontWeight: 700, color: '#16a34a',
-              display: 'flex', alignItems: 'center', gap: '5px'
-            }}>
-              <ShieldCheck size={14} /> Verified by Admin
-            </span>
+            <div style={{ display: 'flex', gap: '10px', alignItems: 'center', flexWrap: 'wrap' }}>
+              <span style={{
+                fontSize: '12px', fontWeight: 700, color: '#16a34a',
+                display: 'flex', alignItems: 'center', gap: '5px'
+              }}>
+                <ShieldCheck size={14} /> Verified by Admin
+              </span>
+              <button onClick={() => { onUndoOpen(doc); onClose(); }} style={{
+                padding: '9px 14px', background: '#fffbeb', border: '1px solid #fde68a',
+                borderRadius: '8px', fontSize: '12px', fontWeight: 600,
+                color: '#b45309', cursor: 'pointer', display: 'flex', alignItems: 'center', gap: '5px',
+              }}>
+                <Undo2 size={12} /> Undo Verification
+              </button>
+            </div>
           )}
         </div>
       </div>
@@ -351,7 +458,7 @@ function PreviewModal({ doc, onClose, onVerifyOpen, onRejectOpen, onResubmitOpen
 }
 
 /* ─── Document Card Component ─── */
-function DocCard({ doc, onPreview, onVerifyOpen, onRejectOpen, onResubmitOpen, onRequestDocument }) {
+function DocCard({ doc, onPreview, onVerifyOpen, onRejectOpen, onResubmitOpen, onUndoOpen, onRequestDocument }) {
   if (doc.isMissing) {
     return (
       <div style={{
@@ -608,13 +715,22 @@ function DocCard({ doc, onPreview, onVerifyOpen, onRejectOpen, onResubmitOpen, o
               </button>
             </>
           ) : (
-            <div style={{
-              width: '100%', padding: '8px 0', background: '#f0fdf4', border: '1px solid #bbf7d0',
-              borderRadius: '8px', fontSize: '11px', fontWeight: 700, color: '#16a34a',
-              display: 'flex', alignItems: 'center', justifyContent: 'center', gap: '4px',
-            }}>
-              <ShieldCheck size={12} /> Verified by Admin
-            </div>
+            <>
+              <div style={{
+                width: '100%', padding: '8px 0', background: '#f0fdf4', border: '1px solid #bbf7d0',
+                borderRadius: '8px', fontSize: '11px', fontWeight: 700, color: '#16a34a',
+                display: 'flex', alignItems: 'center', justifyContent: 'center', gap: '4px',
+              }}>
+                <ShieldCheck size={12} /> Verified by Admin
+              </div>
+              <button onClick={() => onUndoOpen(doc)} style={{
+                width: '100%', padding: '7px 0', background: '#fffbeb', border: '1px solid #fde68a',
+                borderRadius: '8px', fontSize: '11px', fontWeight: 600, color: '#b45309', cursor: 'pointer',
+                display: 'flex', alignItems: 'center', justifyContent: 'center', gap: '4px',
+              }}>
+                <Undo2 size={12} /> Undo Verification
+              </button>
+            </>
           )}
         </div>
       </div>
@@ -637,6 +753,7 @@ export default function RecruiterDocumentsPage({ searchParams }) {
   const [rejectTarget, setRejectTarget] = useState(null);
   const [verifyTarget, setVerifyTarget] = useState(null);
   const [resubmitTarget, setResubmitTarget] = useState(null);
+  const [undoTarget, setUndoTarget] = useState(null);
   const [requestedDocs, setRequestedDocs] = useState([]);
   const [optionalDocs, setOptionalDocs] = useState([]);
   const [selectedDocType, setSelectedDocType] = useState('');
@@ -808,10 +925,10 @@ export default function RecruiterDocumentsPage({ searchParams }) {
     }
   }, [recruiterId]);
 
-  const handleVerify = (docId) => {
-    recruiterService.updateDocumentStatus(docId, 'Approved', 'Approved by verification admin')
+  const handleVerify = (docId, note = '') => {
+    recruiterService.updateDocumentStatus(docId, 'Approved', note)
       .then(() => {
-        showToast('Document verified successfully', 'success');
+        showToast('Document verified — recruiter notified by email', 'success');
         fetchData(recruiterId || recruiterData?.id);
       })
       .catch((err) => {
@@ -819,10 +936,21 @@ export default function RecruiterDocumentsPage({ searchParams }) {
       });
   };
 
+  const handleUndoVerification = (docId, reason) => {
+    recruiterService.updateDocumentStatus(docId, 'Pending', reason || 'Verification undone by admin')
+      .then(() => {
+        showToast('Verification undone — document is back in Pending Review', 'info');
+        fetchData(recruiterId || recruiterData?.id);
+      })
+      .catch((err) => {
+        showToast(err.message || 'Failed to undo verification', 'error');
+      });
+  };
+
   const handleReject = (docId, reason) => {
     recruiterService.updateDocumentStatus(docId, 'Rejected', reason)
       .then(() => {
-        showToast('Document rejected successfully — recruiter notified', 'success');
+        showToast('Document rejected — recruiter notified by email', 'success');
         fetchData(recruiterId || recruiterData?.id);
       })
       .catch((err) => {
@@ -831,9 +959,9 @@ export default function RecruiterDocumentsPage({ searchParams }) {
   };
 
   const handleResubmit = (docId, message) => {
-    recruiterService.updateDocumentStatus(docId, 'Rejected', message)
+    recruiterService.updateDocumentStatus(docId, 'Resubmission', message)
       .then(() => {
-        showToast('Resubmission request sent to recruiter', 'info');
+        showToast('Resubmission request emailed to recruiter', 'info');
         fetchData(recruiterId || recruiterData?.id);
       })
       .catch((err) => {
@@ -961,11 +1089,13 @@ export default function RecruiterDocumentsPage({ searchParams }) {
       <VerifyModal doc={verifyTarget} onClose={() => setVerifyTarget(null)} onConfirm={handleVerify} />
       <RejectModal doc={rejectTarget} onClose={() => setRejectTarget(null)} onConfirm={handleReject} />
       <ResubmitModal doc={resubmitTarget} onClose={() => setResubmitTarget(null)} onConfirm={handleResubmit} />
+      <UndoVerifyModal doc={undoTarget} onClose={() => setUndoTarget(null)} onConfirm={handleUndoVerification} />
       <PreviewModal
         doc={previewDoc} onClose={() => setPreviewDoc(null)}
         onVerifyOpen={(d) => { setPreviewDoc(null); setVerifyTarget(d) }}
         onRejectOpen={(d) => { setPreviewDoc(null); setRejectTarget(d) }}
         onResubmitOpen={(d) => { setPreviewDoc(null); setResubmitTarget(d) }}
+        onUndoOpen={(d) => { setPreviewDoc(null); setUndoTarget(d) }}
       />
 
       {/* PAGE HEADING */}
@@ -1059,9 +1189,9 @@ export default function RecruiterDocumentsPage({ searchParams }) {
                     borderRadius: '20px', background: '#f1f5f9', color: '#475569',
                   }}>{docs.length} files</span>
                 </div>
-                <p className="font-xs color-text-paragraph-2 mb-0">
+                {/* <p className="font-xs color-text-paragraph-2 mb-0">
                   Preview each document and take action — Verify ✓, Reject ✗, or Request Resubmission ↺
-                </p>
+                </p> */}
               </div>
               <div className="panel-body">
                 <div className="row">
@@ -1074,7 +1204,7 @@ export default function RecruiterDocumentsPage({ searchParams }) {
                       <div key={doc.id} className="col-xl-4 col-lg-4 col-md-6 col-sm-6 mb-20">
                         <DocCard
                           doc={doc} onPreview={setPreviewDoc}
-                          onVerifyOpen={setVerifyTarget} onRejectOpen={setRejectTarget} onResubmitOpen={setResubmitTarget}
+                          onVerifyOpen={setVerifyTarget} onRejectOpen={setRejectTarget} onResubmitOpen={setResubmitTarget} onUndoOpen={setUndoTarget}
                           onRequestDocument={handleRequestMissingDoc}
                         />
                       </div>
