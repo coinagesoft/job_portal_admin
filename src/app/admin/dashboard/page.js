@@ -1,6 +1,7 @@
 'use client'
 import { useEffect, useRef, useState } from 'react'
 import Footer from '../../../components/Footer'
+import Breadcrumb from '../../../components/Breadcrumb'
 import { useRouter } from 'next/navigation'
 import Link from "next/link";
 import { apiRequest } from '../../../services/api'
@@ -342,14 +343,12 @@ useEffect(() => {
           <h3 className="mb-5">Dashboard</h3>
           <p className="font-sm color-text-paragraph-2 mb-3">Welcome back, Admin. Here&apos;s a snapshot of every part of the platform today.</p>
         </div>
-        <div className="box-breadcrumb">
-          <div className="breadcrumbs" style={{ border: "none", backgroundColor: "revert" }}>
-            <ul>
-              <li><a className="icon-home" href="/admin/dashboard">Admin</a></li>
-              <li><span>Dashboard</span></li>
-            </ul>
-          </div>
-        </div>
+        <Breadcrumb
+          items={[
+            { label: "Admin", href: "/admin/dashboard" },
+            { label: "Dashboard" },
+          ]}
+        />
       </div>
 
       {/* ROW 1: 4 PRIMARY STAT CARDS */}

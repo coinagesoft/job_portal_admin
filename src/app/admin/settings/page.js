@@ -3,6 +3,7 @@
 import { useState, useEffect } from 'react'
 import { Clock3, Languages, Save } from 'lucide-react'
 import Footer from '../../../components/Footer'
+import Breadcrumb from '../../../components/Breadcrumb'
 import { settingsService } from '../../../services/settingsService'
 
 const languages = ['English (US)', 'English (UK)', 'Hindi', 'French', 'Spanish', 'German']
@@ -60,14 +61,12 @@ export default function SettingsPage() {
             <h3 className="mb-5">Settings</h3>
             <p className="font-sm color-text-paragraph-2 mb-0">Manage the platform language and admin session duration.</p>
           </div>
-          <div className="box-breadcrumb">
-            <div className="breadcrumbs" style={{ border: 'none', backgroundColor: 'revert' }}>
-              <ul>
-                <li><a className="icon-home" href="/admin/dashboard">Admin</a></li>
-                <li><span>Settings</span></li>
-              </ul>
-            </div>
-          </div>
+          <Breadcrumb
+            items={[
+              { label: 'Admin', href: '/admin/dashboard' },
+              { label: 'Settings' },
+            ]}
+          />
         </div>
 
         <section className="settings-panel">

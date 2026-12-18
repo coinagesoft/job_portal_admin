@@ -1,6 +1,7 @@
 "use client";
 
 import Footer from "../../../components/Footer";
+import Breadcrumb from "../../../components/Breadcrumb";
 import Link from "next/link";
 import { useState, useEffect } from "react";
 import {
@@ -202,23 +203,12 @@ export default function CandidatesPage() {
           </p>
         </div>
 
-        <div className="box-breadcrumb">
-          <div
-            className="breadcrumbs"
-            style={{ border: "none", backgroundColor: "revert" }}
-          >
-            <ul>
-              <li>
-                <a className="icon-home" href="/admin/dashboard">
-                  Admin
-                </a>
-              </li>
-              <li>
-                <span>Candidates</span>
-              </li>
-            </ul>
-          </div>
-        </div>
+        <Breadcrumb
+          items={[
+            { label: "Admin", href: "/admin/dashboard" },
+            { label: "Candidates" },
+          ]}
+        />
       </div>
 
       {/* Stats */}
@@ -447,7 +437,7 @@ export default function CandidatesPage() {
                       <tr key={c.candidateId || c.id}>
                         <td className="align-middle">
                           <Link
-                            href={`/admin/candidates/candidateDetails?id=${c.candidateId || c.id}`}
+                            href={`/admin/candidates/candidateEdit?id=${c.candidateId || c.id}`}
                             className="d-flex align-items-center text-decoration-none color-brand-1"
                           >
                             <img
@@ -580,7 +570,7 @@ export default function CandidatesPage() {
                         <div className="box-padding">
                           <div className="d-flex align-items-center mb-15">
                             <Link
-                              href={`/admin/candidates/candidateDetails?id=${c.candidateId || c.id}`}
+                              href={`/admin/candidates/candidateEdit?id=${c.candidateId || c.id}`}
                               className="d-flex align-items-center text-decoration-none color-brand-1"
                             >
                               <img

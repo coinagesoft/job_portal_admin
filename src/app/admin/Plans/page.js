@@ -1,6 +1,7 @@
 'use client';
 
 import { useMemo, useState, useEffect } from 'react';
+import Breadcrumb from '../../../components/Breadcrumb';
 import {
   BadgeCheck,
   Check,
@@ -646,14 +647,12 @@ export default function PlansPage() {
             <h3 className="mb-5">Plans &amp; Pricing</h3>
             <p className="font-sm color-text-paragraph-2 mb-0">Manage full-access lifetime memberships and recruiter credit packs by country.</p>
           </div>
-          <div className="box-breadcrumb">
-            <div className="breadcrumbs" style={{ border: 'none', backgroundColor: 'revert' }}>
-              <ul>
-                <li><a className="icon-home" href="/admin/dashboard">Admin</a></li>
-                <li><span>Plans</span></li>
-              </ul>
-            </div>
-          </div>
+          <Breadcrumb
+            items={[
+              { label: 'Admin', href: '/admin/dashboard' },
+              { label: 'Plans' },
+            ]}
+          />
         </div>
 
         <section className="plans-toolbar">

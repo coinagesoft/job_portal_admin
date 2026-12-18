@@ -1,6 +1,7 @@
 'use client';
 
 import React, { useEffect, useMemo, useState } from 'react';
+import Breadcrumb from '../../../components/Breadcrumb';
 
 import {
 
@@ -1330,23 +1331,12 @@ export default function CouponsPage() {
                         </p>
                     </div>
 
-                    <div className="box-breadcrumb">
-                        <div
-                            className="breadcrumbs"
-                            style={{ border: 'none', backgroundColor: 'revert' }}
-                        >
-                            <ul>
-                                <li>
-                                    <a className="icon-home" href="/admin/dashboard">
-                                        Admin
-                                    </a>
-                                </li>
-                                <li>
-                                    <span>Coupons</span>
-                                </li>
-                            </ul>
-                        </div>
-                    </div>
+                    <Breadcrumb
+                        items={[
+                            { label: 'Admin', href: '/admin/dashboard' },
+                            { label: 'Coupons' },
+                        ]}
+                    />
                 </div>
 
                 {/* ACTION BAR */}

@@ -2,6 +2,7 @@
 import { useState, useEffect } from 'react'
 import { useRouter } from 'next/navigation'
 import Footer from '../../../../components/Footer'
+import Breadcrumb from '../../../../components/Breadcrumb'
 import {
   Brain,
   AlertTriangle,
@@ -668,15 +669,13 @@ export default function RecruiterEditPage() {
 
 </div>
         </div>
-        <div className="box-breadcrumb">
-          <div className="breadcrumbs" style={{border:"none" ,  backgroundColor:"revert"}}>
-            <ul>
-              <li><a className="icon-home" href="/admin/dashboard">Admin</a></li>
-              <li><a href="/admin/recruiters">Recruiters</a></li>
-              <li><span>Edit-Global Marine Solutions</span></li>
-            </ul>
-          </div>
-        </div>
+        <Breadcrumb
+          items={[
+            { label: 'Admin', href: '/admin/dashboard' },
+            { label: 'Recruiters', href: '/admin/recruiters' },
+            { label: 'Edit-Global Marine Solutions' },
+          ]}
+        />
       </div>
 
       {/* MAIN TWO-COLUMN LAYOUT */}

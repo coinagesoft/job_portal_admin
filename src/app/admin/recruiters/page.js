@@ -1,6 +1,7 @@
 'use client'
 
 import Footer from "../../../components/Footer"
+import Breadcrumb from "../../../components/Breadcrumb"
 import { useRouter } from "next/navigation"
 import { ShieldCheck, FileText, Search, MoreVertical, Ban, CheckCircle2, Info, Trash2 } from "lucide-react";
 import { useEffect, useRef, useState } from "react";
@@ -426,20 +427,12 @@ export default function RecruiterPage() {
           </p>
         </div>
 
-        <div className="box-breadcrumb">
-          <div className="breadcrumbs mb-15" style={{ border: "none", backgroundColor: "revert" }}>
-            <ul>
-              <li>
-                <a className="icon-home" href="/admin/dashboard">
-                  Admin
-                </a>
-              </li>
-              <li>
-                <span>Recruiters</span>
-              </li>
-            </ul>
-          </div>
-        </div>
+        <Breadcrumb
+          items={[
+            { label: "Admin", href: "/admin/dashboard" },
+            { label: "Recruiters" },
+          ]}
+        />
       </div>
 
       {/* Stats */}

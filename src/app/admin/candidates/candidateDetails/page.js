@@ -2,6 +2,7 @@
 
 import { useState, useEffect, use } from "react"
 import Footer from "../../../../components/Footer"
+import Breadcrumb from "../../../../components/Breadcrumb"
 import Link from "next/link"
 import {
   Eye, X, MapPin, HardHat, Briefcase, CreditCard,
@@ -281,15 +282,13 @@ export default function CandidateDetailsPage({ searchParams }) {
           </p>
         </div>
 
-        <div className="box-breadcrumb">
-          <div className="breadcrumbs" style={{border:"none" ,  backgroundColor:"revert"}}>
-            <ul>
-              <li><Link className="icon-home" href="/admin/dashboard">Admin</Link></li>
-              <li><Link href="/admin/candidates">Candidates</Link></li>
-              <li><span>{candidateData.name || "Candidate"}</span></li>
-            </ul>
-          </div>
-        </div>
+        <Breadcrumb
+          items={[
+            { label: "Admin", href: "/admin/dashboard" },
+            { label: "Candidates", href: "/admin/candidates" },
+            { label: candidateData.name || "Candidate" },
+          ]}
+        />
       </div>
 
       <div className="section-box mt-20">

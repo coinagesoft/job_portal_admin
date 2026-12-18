@@ -4,6 +4,7 @@ import { useEffect, useMemo, useState } from 'react';
 import { BriefcaseBusiness, CalendarDays, ChartNoAxesCombined, Coins, Download, FileText, Search, Users, X } from 'lucide-react';
 import { apiRequest } from '../../../services/api';
 import Footer from '../../../components/Footer';
+import Breadcrumb from '../../../components/Breadcrumb';
 
 const countries = [['United States', 'USA'], ['India', 'IND'], ['United Kingdom', 'GBR'], ['Australia', 'AUS'], ['United Arab Emirates', 'UAE'], ['Saudi Arabia', 'KSA'], ['Qatar', 'QAT'], ['Kuwait', 'KWT'], ['Bahrain', 'BHR'], ['Oman', 'OMN'], ['Egypt', 'EGY'], ['Jordan', 'JOR'], ['Lebanon', 'LBN'], ['Turkey', 'TUR']];
 const customerNames = ['Nadia Rahman', 'Horizon Talent LLC', 'Apex Recruitment', 'Arjun Mehta', 'Northstar Hiring', 'Talent Bridge Co.', 'Maya Joseph', 'Gulf Talent Partners', 'Oliver James', 'Kareem Al-Sayed'];
@@ -462,7 +463,12 @@ useEffect(() => {
       <div className="revenue-page">
         <div className="box-heading revenue-heading">
           <div className="box-title"><h3 className="mb-5">Revenue</h3><p className="font-sm color-text-paragraph-2 mb-0">Track membership and credit plan revenue across every market.</p></div>
-          <div className="box-breadcrumb"><div className="breadcrumbs" style={{ border: 'none', backgroundColor: 'revert' }}><ul><li><a className="icon-home" href="/admin/dashboard">Admin</a></li><li><span>Revenue</span></li></ul></div></div>
+          <Breadcrumb
+            items={[
+              { label: 'Admin', href: '/admin/dashboard' },
+              { label: 'Revenue' },
+            ]}
+          />
         </div>
 
         <section className="revenue-filter-bar">

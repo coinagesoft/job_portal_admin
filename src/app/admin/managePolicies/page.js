@@ -6,6 +6,7 @@ import TextAlign from '@tiptap/extension-text-align'
 import Placeholder from '@tiptap/extension-placeholder'
 import Underline from '@tiptap/extension-underline'
 import Footer from '../../../components/Footer'
+import Breadcrumb from '../../../components/Breadcrumb'
 import { Loader2, Check, AlertTriangle, RefreshCw } from 'lucide-react'
 import { legalPagesService } from '../../../services/legalPagesService'
 
@@ -492,14 +493,12 @@ const ToolBtn = ({ active, onClick, title, children }) => (
           </p>
         </div>
 
-        <div className="box-breadcrumb">
-          <div className="breadcrumbs" style={{ border: 'none', backgroundColor: 'revert' }}>
-            <ul>
-              <li><a className="icon-home" href="/dashboard">Admin</a></li>
-              <li><span>Legal Pages</span></li>
-            </ul>
-          </div>
-        </div>
+        <Breadcrumb
+          items={[
+            { label: 'Admin', href: '/admin/dashboard' },
+            { label: 'Legal Pages' },
+          ]}
+        />
       </div>
 
       {/* ── DOCUMENT TABS ── */}

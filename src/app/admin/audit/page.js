@@ -1,6 +1,7 @@
 'use client'
 import { useState, useEffect, useMemo, Fragment } from 'react'
 import Footer from '../../../components/Footer'
+import Breadcrumb from '../../../components/Breadcrumb'
 import {
   Monitor,
   AlertTriangle,
@@ -471,14 +472,12 @@ export default function AuditLogsPage() {
           </div>
         </div>
 
-        <div className="box-breadcrumb">
-          <div className="breadcrumbs">
-            <ul>
-              <li><a className="icon-home" href="/dashboard">Admin</a></li>
-              <li><span>Audit Logs</span></li>
-            </ul>
-          </div>
-        </div>
+        <Breadcrumb
+          items={[
+            { label: 'Admin', href: '/admin/dashboard' },
+            { label: 'Audit Logs' },
+          ]}
+        />
       </div>
 
       {/* ── EXPORT TOOLBAR ── */}

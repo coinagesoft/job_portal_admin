@@ -1,4 +1,5 @@
 import Footer from "../../../components/Footer"
+import Breadcrumb from "../../../components/Breadcrumb"
 
 export const metadata = { title: 'Profile - Jobbox Admin' }
 
@@ -9,14 +10,12 @@ export default function ProfilePage() {
         <div className="box-title">
           <h3 className="mb-35">My Profile</h3>
         </div>
-        <div className="box-breadcrumb">
-          <div className="breadcrumbs" style={{border:"none" ,  backgroundColor:"revert"}}>
-            <ul>
-              <li> <a className="icon-home" href="/dashboard">Admin</a></li>
-              <li><span>My Profile</span></li>
-            </ul>
-          </div>
-        </div>
+        <Breadcrumb
+          items={[
+            { label: 'Admin', href: '/admin/dashboard' },
+            { label: 'My Profile' },
+          ]}
+        />
       </div>
       <div className="row">
         <div className="col-xxl-9 col-xl-8 col-lg-8">

@@ -2,6 +2,7 @@
 
 import { useState } from 'react'
 import Footer from '../../../components/Footer'
+import Breadcrumb from '../../../components/Breadcrumb'
 import { useRouter } from 'next/navigation'
 import { Clock, FileText, AlertTriangle, CheckCircle } from "lucide-react";
 
@@ -60,14 +61,12 @@ records = records.filter((r) => {
           <h3 className="mb-5">Verification Queue</h3>
           <p className="font-sm color-text-paragraph-2">Manage and process pending identity and business verifications.</p>
         </div>
-        <div className="box-breadcrumb">
-          <div className="breadcrumbs" style={{border:"none" ,  backgroundColor:"revert"}}>
-            <ul>
-              <li><a className="icon-home" href="/dashboard">Admin</a></li>
-              <li><span>Verifications</span></li>
-            </ul>
-          </div>
-        </div>
+        <Breadcrumb
+          items={[
+            { label: 'Admin', href: '/admin/dashboard' },
+            { label: 'Verifications' },
+          ]}
+        />
       </div>
 
       {/* ── ROW 1: 4 STAT CARDS ── */}

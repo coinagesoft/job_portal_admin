@@ -3,6 +3,7 @@ import { useState, useEffect, use } from "react";
 import { recruiterService } from "../../../../services/recruiterService";
 import { createPortal } from "react-dom";
 import Footer from "../../../../components/Footer";
+import Breadcrumb from "../../../../components/Breadcrumb";
 import { useRouter } from "next/navigation";
 import {
   Brain,
@@ -543,23 +544,13 @@ Thank you for your business.
         </div>
 
         {/* RIGHT */}
-        <div className="box-breadcrumb">
-          <div className="breadcrumbs" style={{ border: "none", backgroundColor: "revert" }}>
-            <ul>
-              <li>
-                <a className="icon-home" href="/admin/dashboard">
-                  Admin
-                </a>
-              </li>
-              <li>
-                <a href="/admin/recruiters">Recruiters</a>
-              </li>
-              <li>
-                <span>Details - {recruiterData.recruiter?.name || "View"}</span>
-              </li>
-            </ul>
-          </div>
-        </div>
+        <Breadcrumb
+          items={[
+            { label: "Admin", href: "/admin/dashboard" },
+            { label: "Recruiters", href: "/admin/recruiters" },
+            { label: `Details - ${recruiterData.recruiter?.name || "View"}` },
+          ]}
+        />
       </div>
 
       {/* ── MAIN LAYOUT ── */}

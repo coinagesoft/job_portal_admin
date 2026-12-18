@@ -3,6 +3,7 @@ import { useEffect, useState } from 'react'
 import React from 'react'; // ensure import
 import { createPortal } from 'react-dom'; // ensure import
 import Footer from '../../../components/Footer'
+import Breadcrumb from '../../../components/Breadcrumb'
 import { subAdminService } from '../../../services/subAdminService'
 import {
   Users,
@@ -476,14 +477,12 @@ export default function SubAdminPage() {
             The Super Admin has full protected access. Create sub-admin accounts and manage their page and feature access.
           </p>
         </div>
-        <div className="box-breadcrumb">
-          <div className="breadcrumbs" style={{ border: "none", backgroundColor: "revert" }} >
-            <ul>
-              <li><a className="icon-home" href="/admin/dashboard">Admin</a></li>
-              <li><span>Users</span></li>
-            </ul>
-          </div>
-        </div>
+        <Breadcrumb
+          items={[
+            { label: 'Admin', href: '/admin/dashboard' },
+            { label: 'Users' },
+          ]}
+        />
       </div>
 
       {/* ── STAT CARDS ── */}

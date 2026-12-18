@@ -1,4 +1,5 @@
 import Footer from "../../../components/Footer"
+import Breadcrumb from "../../../components/Breadcrumb"
 
 export const metadata = { title: 'Authentication - Jobbox Admin' }
 
@@ -9,14 +10,12 @@ export default function AuthPage() {
         <div className="box-title">
           <h3 className="mb-35">Authentication</h3>
         </div>
-        <div className="box-breadcrumb">
-          <div className="breadcrumbs">
-            <ul>
-              <li> <a className="icon-home" href="/dashboard">Admin</a></li>
-              <li><span>Authentication</span></li>
-            </ul>
-          </div>
-        </div>
+        <Breadcrumb
+          items={[
+            { label: 'Admin', href: '/admin/dashboard' },
+            { label: 'Authentication' },
+          ]}
+        />
       </div>
       <div className="row">
         <div className="col-lg-12">

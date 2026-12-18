@@ -3,6 +3,7 @@
 import { useState, useEffect, use, useCallback } from "react"
 import Link from "next/link"
 import Footer from "../../../../components/Footer"
+import Breadcrumb from "../../../../components/Breadcrumb"
 import { candidateService } from "../../../../services/candidateService"
 import { apiRequest } from "../../../../services/api"
 
@@ -93,6 +94,7 @@ const toDateInput = (v) => {
 function DocumentViewer({ doc, onClose }) {
   const [blobUrl, setBlobUrl] = useState(null)
   const [isPdf, setIsPdf] = useState(false)
+  const [isImage, setIsImage] = useState(true)
   const [state, setState] = useState('loading') // loading | ready | error
 
   useEffect(() => {
@@ -106,6 +108,7 @@ function DocumentViewer({ doc, onClose }) {
         if (cancelled) return
         objectUrl = URL.createObjectURL(blob)
         setIsPdf(blob.type === 'application/pdf')
+        setIsImage(String(blob.type).startsWith('image/'))
         setBlobUrl(objectUrl)
         setState('ready')
       })
@@ -139,7 +142,9 @@ function DocumentViewer({ doc, onClose }) {
           {state === 'error' && <span style={{ fontSize: '13px', color: '#c62828' }}>Unable to load this document. It may have been removed, or your session may have expired.</span>}
           {state === 'ready' && (isPdf
             ? <iframe src={blobUrl} title={doc.title} style={{ width: '100%', height: '65vh', border: '1px solid #e2e8f0', borderRadius: '10px' }} />
-            : <img src={blobUrl} alt={doc.title} style={{ maxWidth: '100%', borderRadius: '10px', border: '1px solid #e2e8f0' }} />)}
+            : isImage
+              ? <img src={blobUrl} alt={doc.title} style={{ maxWidth: '100%', borderRadius: '10px', border: '1px solid #e2e8f0' }} />
+              : <span style={{ fontSize: '13px', color: '#64748b' }}>Preview is not available for this file type. Use Download to open it.</span>)}
         </div>
       </div>
     </div>
@@ -148,6 +153,8 @@ function DocumentViewer({ doc, onClose }) {
 
 const EXT_BY_TYPE = {
   'application/pdf': '.pdf', 'image/jpeg': '.jpg', 'image/png': '.png', 'image/webp': '.webp',
+  'application/msword': '.doc',
+  'application/vnd.openxmlformats-officedocument.wordprocessingml.document': '.docx',
 }
 
 /* Fetches a stored document through the admin-protected API and saves it to disk. */
@@ -331,6 +338,7 @@ export default function CandidateEditPage({ searchParams }) {
 
   const [profile, setProfile] = useState(null)
   const [documents, setDocuments] = useState([])
+  const [resume, setResume] = useState(null)
   const [loading, setLoading] = useState(true)
   const [tab, setTab] = useState('personal')
   const [toast, setToast] = useState({ show: false, message: '', type: 'success' })
@@ -367,6 +375,7 @@ export default function CandidateEditPage({ searchParams }) {
       ])
       setProfile(full)
       setDocuments((detail?.data || detail)?.documents || [])
+      setResume((detail?.data || detail)?.resume || null)
 
       const p = full.personalInfo || {}
       setPersonal({
@@ -501,16 +510,14 @@ export default function CandidateEditPage({ searchParams }) {
             Changes are saved per section, apply immediately to the candidate&apos;s profile and are recorded in the audit log.
           </p>
         </div>
-        <div className="box-breadcrumb">
-          <div className="breadcrumbs" style={{ border: 'none', backgroundColor: 'revert' }}>
-            <ul>
-              <li><Link className="icon-home" href="/admin/dashboard">Admin</Link></li>
-              <li><Link href="/admin/candidates">Candidates</Link></li>
-              <li><Link href={`/admin/candidates/candidateDetails?id=${candidateId}`}>{personal.fullName || 'Candidate'}</Link></li>
-              <li><span>Edit</span></li>
-            </ul>
-          </div>
-        </div>
+        <Breadcrumb
+          items={[
+            { label: 'Admin', href: '/admin/dashboard' },
+            { label: 'Candidates', href: '/admin/candidates' },
+            { label: personal.fullName || 'Candidate', href: `/admin/candidates/candidateDetails?id=${candidateId}` },
+            { label: 'Edit' },
+          ]}
+        />
       </div>
 
       {toast.show && (
@@ -622,11 +629,36 @@ export default function CandidateEditPage({ searchParams }) {
         {tab === 'documents' && (
           <>
             <Card title="Resume (original CV recruiters receive)">
+              {resume ? (
+                <div style={{
+                  display: 'flex', justifyContent: 'space-between', alignItems: 'center', gap: '12px', flexWrap: 'wrap',
+                  padding: '10px 0', marginBottom: '12px', borderBottom: '1px solid #f1f5f9',
+                }}>
+                  <div>
+                    <div style={{ fontWeight: 600, color: NAVY, fontSize: '14px' }}>Resume</div>
+                    <div style={{ fontSize: '12px', color: '#64748b' }}>
+                      Uploaded {resume.uploadedOn}{resume.parsedName ? ` · Name on CV: ${resume.parsedName}` : ''}
+                    </div>
+                  </div>
+                  <div style={{ display: 'flex', gap: '8px', flexShrink: 0 }}>
+                    <button style={btn('#fff', NAVY, '#cbd5e1')}
+                      onClick={() => setViewingDoc({ title: 'Resume', uploadedOn: resume.uploadedOn, viewPath: resume.viewPath })}>View</button>
+                    <button style={btn('#fff', '#1D4ED8', '#bfdbfe')}
+                      onClick={() => downloadDocument({ title: 'Resume', viewPath: resume.viewPath })
+                        .catch(() => showToast('Unable to download this resume.', 'error'))}>Download</button>
+                  </div>
+                </div>
+              ) : (
+                <p style={{ color: '#94a3b8', fontSize: '13px', marginTop: 0 }}>No resume uploaded.</p>
+              )}
+              <p style={{ fontSize: '12px', color: '#94a3b8', marginTop: 0 }}>
+                Uploading a resume reads it and fills the candidate&apos;s skills, education, work history and languages, exactly as when the candidate uploads it. The name on the CV must match the candidate&apos;s name.
+              </p>
               <div style={{ display: 'flex', gap: '10px', flexWrap: 'wrap', alignItems: 'center' }}>
                 <button style={btn(GOLD)} disabled={savingKey === 'resume'}
                   onClick={() => pickFile('.pdf,.doc,.docx,image/jpeg,image/png', (f) =>
                     run('resume', () => candidateService.uploadResume(candidateId, f), 'Resume uploaded.'))}>
-                  {savingKey === 'resume' ? 'Working…' : 'Upload / replace resume'}
+                  {savingKey === 'resume' ? 'Reading CV…' : (resume ? 'Upload / replace resume' : 'Upload resume')}
                 </button>
                 <button style={btn('#fff', '#c62828', '#ef9a9a')}
                   onClick={() => window.confirm('Delete the uploaded resume?') &&

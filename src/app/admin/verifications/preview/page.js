@@ -1,6 +1,7 @@
 'use client';
 import { useState, useEffect, use } from 'react';
 import Footer from '../../../../components/Footer';
+import Breadcrumb from '../../../../components/Breadcrumb';
 import { recruiterService } from '../../../../services/recruiterService';
 import {
   FileText,
@@ -1111,15 +1112,13 @@ export default function RecruiterDocumentsPage({ searchParams }) {
             {allVerified ? '✓ All Verified' : 'Pending Review'}
           </span>
         </div>
-        <div className="box-breadcrumb">
-          <div className="breadcrumbs" style={{ border: 'none', backgroundColor: 'revert' }}>
-            <ul>
-              <li><a className="icon-home" href="/admin/dashboard">Admin</a></li>
-              <li><a href="/admin/recruiters">Recruiters</a></li>
-              <li><span>Documents — {recruiterData.company || "Details"}</span></li>
-            </ul>
-          </div>
-        </div>
+        <Breadcrumb
+          items={[
+            { label: 'Admin', href: '/admin/dashboard' },
+            { label: 'Recruiters', href: '/admin/recruiters' },
+            { label: `Documents — ${recruiterData.company || "Details"}` },
+          ]}
+        />
       </div>
 
       {/* COMPANY + STATS STRIP */}

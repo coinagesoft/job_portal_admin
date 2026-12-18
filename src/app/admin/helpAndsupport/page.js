@@ -4,6 +4,7 @@ import { useEffect, useState, useMemo } from 'react'
 import { CheckCircle2, Clock3, MessageSquareText, Search, Send, X, ChevronLeft, ChevronRight, Loader2 } from 'lucide-react'
 import { supportTicketService } from '../../../services/supportTicketService'
 import Footer from '../../../components/Footer'
+import Breadcrumb from '../../../components/Breadcrumb'
 
 const statusStyle = {
   Pending: { color: '#c76b00', background: '#fff3df' },
@@ -202,9 +203,12 @@ export default function AdminSupportPage() {
           <h3 className="mb-5">Help &amp; Support</h3>
           <p className="font-sm color-text-paragraph-2">Review support tickets raised by candidates and recruiters, reply to messages, and resolve issues efficiently.</p>
         </div>
-        <div className="box-breadcrumb">
-          <div className="breadcrumbs mb-15" style={{ border: 'none', backgroundColor: 'revert' }}><ul><li><a className="icon-home" href="/admin/dashboard">Admin</a></li><li><span>Help &amp; Support</span></li></ul></div>
-        </div>
+        <Breadcrumb
+          items={[
+            { label: 'Admin', href: '/admin/dashboard' },
+            { label: 'Help & Support' },
+          ]}
+        />
       </div>
 
       <div className="section-box">
