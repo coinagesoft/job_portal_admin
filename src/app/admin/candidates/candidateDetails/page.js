@@ -358,60 +358,69 @@ export default function CandidateDetailsPage({ searchParams }) {
             </div>
 
             {/* Quick Stats */}
-            <div className="row">
-              <div className="col-6">
-                <div className="panel-white mb-20">
+            <div className="row align-items-stretch">
+              <div className="col-6 mb-20">
+                <div className="panel-white h-100" style={{ minWidth: 0 }}>
                   <div className="box-padding">
                     <p className="font-xs color-text-paragraph-2 mb-5 d-flex align-items-center gap-1">
                       <HardHat size={12} color="#ffa300" /> TRADE CATEGORY
                     </p>
-                    <h6>{candidateData.tradeCategory || candidateData.trade || "N/A"}</h6>
+                    <h6 style={{ overflowWrap: "anywhere", wordBreak: "break-word", lineHeight: 1.4 }}>
+                      {candidateData.tradeCategory || candidateData.trade || "N/A"}
+                    </h6>
                   </div>
                 </div>
               </div>
 
-              <div className="col-6">
-                <div className="panel-white mb-20">
+              <div className="col-6 mb-20">
+                <div className="panel-white h-100" style={{ minWidth: 0 }}>
                   <div className="box-padding">
                     <p className="font-xs color-text-paragraph-2 mb-5 d-flex align-items-center gap-1">
                       <MapPin size={12} color="#ffa300" /> LOCATION
                     </p>
-                    <h6>{candidateData.location || "N/A"}</h6>
+                    <h6 style={{ overflowWrap: "anywhere", wordBreak: "break-word", lineHeight: 1.4 }}>
+                      {candidateData.location || "N/A"}
+                    </h6>
                   </div>
                 </div>
               </div>
 
-              <div className="col-6">
-                <div className="panel-white mb-20">
+              <div className="col-6 mb-20">
+                <div className="panel-white h-100" style={{ minWidth: 0 }}>
                   <div className="box-padding">
                     <p className="font-xs color-text-paragraph-2 mb-5 d-flex align-items-center gap-1">
                       <Briefcase size={12} color="#ffa300" /> EXPERIENCE
                     </p>
-                    <h6>{candidateData.experience || "N/A"}</h6>
+                    <h6 style={{ overflowWrap: "anywhere", wordBreak: "break-word", lineHeight: 1.4 }}>
+                      {candidateData.experience || "N/A"}
+                    </h6>
                   </div>
                 </div>
               </div>
 
-              <div className="col-6">
-                <div className="panel-white mb-20">
+              <div className="col-6 mb-20">
+                <div className="panel-white h-100" style={{ minWidth: 0 }}>
                   <div className="box-padding">
                     <p className="font-xs color-text-paragraph-2 mb-5 d-flex align-items-center gap-1">
                       <CreditCard size={12} color="#ffa300" /> PAYMENT STATUS
                     </p>
-                    <h6 className={(candidateData.paymentStatus || "Paid") === 'Paid' ? 'color-success' : 'color-danger'}>
+                    <h6
+                      className={(candidateData.paymentStatus || "Paid") === 'Paid' ? 'color-success' : 'color-danger'}
+                      style={{ overflowWrap: "anywhere", wordBreak: "break-word", lineHeight: 1.4 }}
+                    >
                       {candidateData.paymentStatus || "Paid"}
                     </h6>
                   </div>
                 </div>
               </div>
 
-              <div className="col-6">
-                <div className="panel-white mb-20">
+              <div className="col-6 mb-20">
+                <div className="panel-white h-100" style={{ minWidth: 0 }}>
                   <div className="box-padding">
                     <p className="font-xs color-text-paragraph-2 mb-5 d-flex align-items-center gap-1">
                       <CheckCircle2 size={12} color="#ffa300" /> AVAILABILITY
                     </p>
-                    <h6 style={{ color: (candidateData.availableForWork ?? true) ? '#16a34a' : '#94a3b8' }}>
+                    <h6 style={{ color: (candidateData.availableForWork ?? true) ? '#16a34a' : '#94a3b8', overflowWrap: "anywhere", wordBreak: "break-word", lineHeight: 1.4 }}>
                       {(candidateData.availableForWork ?? true) ? 'Available for Work' : 'Not Available'}
                     </h6>
                   </div>

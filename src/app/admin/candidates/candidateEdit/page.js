@@ -91,7 +91,7 @@ const toDateInput = (v) => {
 
 /* Views a stored document in-page. The file is fetched through the admin-protected
    API (Bearer token) and shown from an in-memory blob; no storage URL is exposed. */
-function DocumentViewer({ doc, onClose }) {
+function DocumentViewer({ doc, candidateName, onClose }) {
   const [blobUrl, setBlobUrl] = useState(null)
   const [isPdf, setIsPdf] = useState(false)
   const [isImage, setIsImage] = useState(true)
@@ -132,7 +132,7 @@ function DocumentViewer({ doc, onClose }) {
             <span style={{ fontSize: '12px', color: '#64748b' }}>Uploaded {doc.uploadedOn}</span>
           </div>
           <div style={{ display: 'flex', gap: '8px' }}>
-            <button disabled={state !== 'ready'} onClick={() => downloadDocument(doc).catch(() => setState('error'))}
+            <button disabled={state !== 'ready'} onClick={() => downloadDocument(doc, candidateName).catch(() => setState('error'))}
               style={btn('#fff', '#1D4ED8', '#bfdbfe')}>Download</button>
             <button onClick={onClose} style={btn('#f1f5f9', '#475569', '#f1f5f9')}>Close</button>
           </div>
@@ -158,13 +158,18 @@ const EXT_BY_TYPE = {
 }
 
 /* Fetches a stored document through the admin-protected API and saves it to disk. */
-async function downloadDocument(doc) {
+async function downloadDocument(doc, candidateName) {
   const blob = await apiRequest(doc.viewPath, { method: 'GET', responseType: 'blob', quietStatuses: [404] })
-  const base = String(doc.title || 'document').replace(/[^a-z0-9]+/gi, '_').replace(/^_+|_+$/g, '') || 'document'
+  const toWords = (val) => String(val || '').trim().split(/[^a-z0-9]+/i).filter(Boolean)
+  const toPascalCase = (val) => toWords(val).map((w) => w[0].toUpperCase() + w.slice(1).toLowerCase()).join('')
+  const toCamelCase = (val) => toWords(val).map((w, i) => (i === 0 ? w.toLowerCase() : w[0].toUpperCase() + w.slice(1).toLowerCase())).join('')
+  const candidatePart = toPascalCase(candidateName)
+  const docPart = toCamelCase(doc.title) || 'document'
+  const fileName = `${candidatePart ? `${candidatePart}_` : ''}${docPart}_Jobbox${EXT_BY_TYPE[blob.type] || ''}`
   const url = URL.createObjectURL(blob)
   const a = document.createElement('a')
   a.href = url
-  a.download = `${base}${EXT_BY_TYPE[blob.type] || ''}`
+  a.download = fileName
   document.body.appendChild(a)
   a.click()
   a.remove()
@@ -644,7 +649,7 @@ export default function CandidateEditPage({ searchParams }) {
                     <button style={btn('#fff', NAVY, '#cbd5e1')}
                       onClick={() => setViewingDoc({ title: 'Resume', uploadedOn: resume.uploadedOn, viewPath: resume.viewPath })}>View</button>
                     <button style={btn('#fff', '#1D4ED8', '#bfdbfe')}
-                      onClick={() => downloadDocument({ title: 'Resume', viewPath: resume.viewPath })
+                      onClick={() => downloadDocument({ title: 'Resume', viewPath: resume.viewPath }, personal.fullName)
                         .catch(() => showToast('Unable to download this resume.', 'error'))}>Download</button>
                   </div>
                 </div>
@@ -694,7 +699,7 @@ export default function CandidateEditPage({ searchParams }) {
                   <div style={{ display: 'flex', gap: '8px', flexShrink: 0 }}>
                     <button style={btn('#fff', NAVY, '#cbd5e1')} onClick={() => setViewingDoc(d)}>View</button>
                     <button style={btn('#fff', '#1D4ED8', '#bfdbfe')}
-                      onClick={() => downloadDocument(d).catch(() => showToast('Unable to download this document.', 'error'))}>
+                      onClick={() => downloadDocument(d, personal.fullName).catch(() => showToast('Unable to download this document.', 'error'))}>
                       Download
                     </button>
                     <button style={btn('#fff', '#c62828', '#ef9a9a')}
@@ -710,7 +715,7 @@ export default function CandidateEditPage({ searchParams }) {
         )}
       </div>
 
-      {viewingDoc && <DocumentViewer doc={viewingDoc} onClose={() => setViewingDoc(null)} />}
+      {viewingDoc && <DocumentViewer doc={viewingDoc} candidateName={personal.fullName} onClose={() => setViewingDoc(null)} />}
 
       <Footer />
     </>
